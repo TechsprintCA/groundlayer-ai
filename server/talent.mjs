@@ -32,7 +32,23 @@ export async function mountTalentRoutes(app){
   console.warn('Talent portal disabled: DATABASE_URL is not set');
   return;
  }
- const pool=new pg.Pool({connectionString:databaseUrl,max:5,ssl:process.env.DATABASE_SSL==='true'?{rejectUnauthorized:true}:undefined,connectionTimeoutMillis:5000});
+ // The Supabase session pooler uses a CA which may not be in Node's default trust store.
+ // Hostinger can supply the PEM certificate base64-encoded without storing secrets in Git.
+ let databaseConfig;
+ try{
+  const uri=new URL(databaseUrl);
+  // node-postgres URI SSL parameters override the explicit ssl config, including its CA.
+  for(const key of ['sslmode','sslrootcert','sslcert','sslkey'])uri.searchParams.delete(key);
+  const certBase64=process.env.DATABASE_CA_CERT_BASE64?.trim();
+  const ca=certBase64?Buffer.from(certBase64,'base64').toString('utf8'):undefined;
+  if(certBase64&&!ca?.includes('-----BEGIN CERTIFICATE-----'))throw new Error('DATABASE_CA_CERT_BASE64 must contain a base64-encoded PEM CA certificate');
+  databaseConfig={connectionString:uri.toString(),max:5,ssl:process.env.DATABASE_SSL==='true'?{rejectUnauthorized:true,...(ca?{ca}:{})}:undefined,connectionTimeoutMillis:5000};
+ }catch(err){
+  console.error('Talent portal database configuration invalid:',err instanceof Error?err.message:'unknown');
+  app.use('/api/talent',(_req,res)=>res.status(503).json({error:'Applicant accounts are temporarily unavailable.'}));
+  return;
+ }
+ const pool=new pg.Pool(databaseConfig);
  try{
   await pool.query(`CREATE TABLE IF NOT EXISTS talent_users (
    id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
