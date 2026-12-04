@@ -31,3 +31,17 @@ The interactive evaluation uses **synthetic example cases** and deterministic ru
 
 ## Scope
 This is a client-acquisition website, not yet a multi-tenant annotation platform, authenticated client dashboard or payments system. A production evaluation platform requires scoped customer access, isolation, audit trails and a separate security review.
+
+## Expanded evaluation services (December 2026)
+
+- **Evaluation & benchmarking:** interactive examples of grounding, agent tool-use, code correctness and safety/robustness scoring dimensions. The examples are explicitly illustrative and are not live benchmark results.
+- **Continuous AI QA:** proposed regression-testing engagement with baseline rubrics, release checks, human adjudication and quality reports.
+- **Expert talent network:** applicant interest form for technical evaluation specialists (coding, LLM/agents, STEM and RAG). This is *not* an active paid-job listing. No salary, placements or open client projects are promised.
+
+### Applicant form operation
+The form submits `POST /api/experts/apply` and sends a plain-text application to the configured `CONTACT_TO` mailbox. It uses Zod validation, a hidden honeypot, a required contact-consent checkbox, and a separate 3-per-15-minute rate limit. The service does **not** store applicant records in a database or expose them in a public listing.
+
+**Before accepting real applicant data:** configure SMTP correctly; publish an appropriate privacy notice with contact, processing purpose, retention period, and deletion-request process; protect access to the receiving mailbox; and confirm applicable regional privacy requirements. Do not advertise active paid opportunities until they exist. A more capable reviewer dashboard requires authenticated storage, role controls and a separate security assessment.
+
+### Deployment verification
+After Hostinger deploys `main`, visit `/api/health`, check the Benchmarking / Continuous QA / Experts sections, and send a test application and contact inquiry using non-sensitive data. A successful commit alone does not confirm that the live website has been updated.
