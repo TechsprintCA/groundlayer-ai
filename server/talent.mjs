@@ -58,7 +58,7 @@ export async function mountTalentRoutes(app){
  const auth=async(req,res,next)=>{
   const raw=extractCookie(req);
   if(!/^[0-9a-f]{64}$/.test(raw))return res.status(401).json({error:'Sign in required.'});
-  try{const {rows}=await pool.query(`SELECT u.id,u.email,u.name,u.country,u.specialty,u.experience,u.portfolio,a.status,a.reviewer_notes FROM talent_sessions s JOIN talent_users u ON u.id=s.user_id JOIN talent_applications a ON a.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.verified_at IS NOT NULL`,[sha(raw)]);
+  try{const {rows}=await pool.query(`SELECT u.id,u.email,u.name,u.country,u.specialty,u.experience,u.portfolio,a.status FROM talent_sessions s JOIN talent_users u ON u.id=s.user_id JOIN talent_applications a ON a.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.verified_at IS NOT NULL`,[sha(raw)]);
    if(!rows.length)return res.status(401).json({error:'Session expired. Sign in again.'});
    req.talent={...rows[0],role:adminEmail&&rows[0].email===adminEmail?'admin':'applicant'};next();
   }catch(err){next(err);}
