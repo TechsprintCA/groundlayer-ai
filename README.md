@@ -93,3 +93,16 @@ Configure TLS according to your PostgreSQL provider. If your Hostinger plan does
 **Implementation scope:** A functioning registration/login and database-backed application review MVP. Not yet a complete staffing marketplace, project assignment system, resume-upload service, production evaluation console, multi-admin RBAC system, or certification of enterprise privacy compliance.
 
 **Build verification:** `npm install && npm run build`; `node --check server.mjs` and `node --check server/talent.mjs`; then `npm start` and verify `/api/health`. If Hostinger deployments fail, inspect the full build logs before changing source.
+
+
+### Supabase session pooler certificate trust (Hostinger)
+
+If runtime logs report `self signed certificate in certificate chain`, keep `DATABASE_SSL=true` and provide the official Supabase CA certificate. Download the PEM certificate from Supabase project **Database Settings → SSL Configuration**. Convert the downloaded certificate file to base64 on your own computer (Windows PowerShell):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\\path\\to\\prod-supabase.cer')) | Set-Clipboard
+```
+
+Paste the clipboard value into Hostinger's `DATABASE_CA_CERT_BASE64` environment variable. The app decodes it as a PEM CA certificate and keeps `rejectUnauthorized: true`. Do **not** put database passwords or certificates into Git. PEM public CA certificates are not passwords, but environment variables avoid adding provider-specific configuration to source.
+
+Supabase session-pooler URI SSL query parameters (`sslmode`, `sslrootcert`, `sslcert`, `sslkey`) are stripped by the app because node-postgres otherwise overrides the explicit verified TLS configuration. Keep `DATABASE_SSL=true` and the full session-pooler URI with percent-encoded password under `DATABASE_URL`. If a different TLS failure occurs, inspect runtime logs and verify the downloaded CA belongs to the connected pooler. Never disable certificate checks to resolve this error.
