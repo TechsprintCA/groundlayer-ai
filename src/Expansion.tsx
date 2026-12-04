@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {ArrowUpRight, BarChart3, CheckCircle2, ClipboardCheck, FileSearch, ShieldCheck, Users, Workflow, LockKeyhole, Send, AlertTriangle} from 'lucide-react';
+import {ArrowUpRight, BarChart3, CheckCircle2, ClipboardCheck, ShieldCheck, Users, LockKeyhole, Send, AlertTriangle} from 'lucide-react';
 import './expansion.css';
 
 const dimensions=[
