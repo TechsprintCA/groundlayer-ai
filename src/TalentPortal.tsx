@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import type {FormEvent} from 'react';
-import {ArrowLeft,ArrowRight,CheckCircle2,LogOut,LockKeyhole,ShieldCheck,UserRound,Users,ClipboardCheck} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,LogOut,LockKeyhole,ShieldCheck} from 'lucide-react';
 import './portal.css';
 type Profile={name:string;country:string;specialty:string;experience:string;portfolio:string};
 type Person=Profile&{id:string;email:string;role:'admin'|'applicant';status:string;reviewer_notes:string};
@@ -50,6 +50,6 @@ export function TalentPortal(){
    {mode==='admin'&&<div className="portal-card portal-wide"><div className="portal-toolbar"><div><div className="portal-kicker">ADMIN / APPLICATION REVIEWS</div><h1>Talent applications.</h1></div><div className="portal-actions"><button className="portal-link" onClick={()=>navigate('dashboard')}>My profile</button><button className="portal-out" onClick={logout}><LogOut size={16}/> Sign out</button></div></div>{me?.role!=='admin'?<p>Checking administrator access…</p>:<><p>Review the most recent 200 applications. Access requires a verified account matching ADMIN_EMAIL.</p><div className="portal-admin-list">{applications.map(a=><div className="portal-admin-item" key={a.id}><div><strong>{a.name}</strong><span>{a.email} · {a.country} · {a.specialty}</span><small>{a.status.replace('_',' ')} · submitted {new Date(a.created_at).toLocaleDateString()}</small><p>{a.experience}</p>{a.portfolio&&<a href={a.portfolio} target="_blank" rel="noopener noreferrer">Portfolio</a>}</div><button className="portal-out" onClick={()=>{setReviewId(a.id);setReviewStatus(a.status);setReviewNotes(a.reviewer_notes||'')}}>Review</button></div>)}</div>{reviewId&&<div className="portal-review"><h2>Review application</h2><label>Status<select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value)}>{['pending','under_review','approved','declined'].map(s=><option key={s} value={s}>{s.replace('_',' ')}</option>)}</select></label><label>Internal reviewer notes<textarea rows={3} maxLength={2000} value={reviewNotes} onChange={e=>setReviewNotes(e.target.value)}/></label><div className="portal-actions"><button className="portal-btn" onClick={review} disabled={busy}>Save review</button><button className="portal-out" onClick={()=>setReviewId(null)}>Cancel</button></div></div>}</>}</div>}
    {error&&<div className="portal-notice portal-error" role="alert">{error}</div>}
    {status&&<div className="portal-notice portal-success" role="status">{status}</div>}
-   <p className="portal-footnote"><LockKeyhole size={15}/> Do not upload private client data or identity documents. <a href="mailto:privacy@cristmascription.com">Privacy questions</a> · <a href="/">GroundLayer homepage</a></p>
+   <p className="portal-footnote"><LockKeyhole size={15}/> Do not upload private client data or identity documents. <a href="/#contact">Privacy questions / Contact us</a> · <a href="/">GroundLayer homepage</a></p>
   </main></div>;
 }
