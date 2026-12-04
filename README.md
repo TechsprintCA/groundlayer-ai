@@ -45,3 +45,51 @@ The form submits `POST /api/experts/apply` and sends a plain-text application to
 
 ### Deployment verification
 After Hostinger deploys `main`, visit `/api/health`, check the Benchmarking / Continuous QA / Experts sections, and send a test application and contact inquiry using non-sensitive data. A successful commit alone does not confirm that the live website has been updated.
+
+
+## Phase 1 & Phase 2 — Expert accounts and admin review
+
+**New URLs**
+- `/account/register` — create expert profile, email + password, consent
+- `/account/verify?token=...` — verify email from an expiring, one-use link
+- `/account/login` — authenticated login
+- `/account/dashboard` — update profile and view review status
+- `/account/forgot` and `/account/reset?token=...` — password reset
+- `/admin` — list and review the newest 200 applications; only for the verified `ADMIN_EMAIL` account
+
+**Data layer:** PostgreSQL via `pg`. The app automatically initializes `talent_users`, `talent_applications`, `talent_tokens`, and `talent_sessions` on startup. The DB user requires CREATE TABLE privileges at first startup. Create an encrypted backup policy before receiving real applicants. Avoid an admin credential in source control.
+
+**Required Hostinger configuration (set as environment variables, never in Git):**
+
+```env
+PUBLIC_ORIGIN=https://cristmascription.com
+DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>
+DATABASE_SSL=false
+ADMIN_EMAIL=<an-email-you-control>
+SMTP_HOST=<smtp-host>
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<smtp-username>
+SMTP_PASS=<smtp-password>
+CONTACT_FROM=<verified-sender-address>
+CONTACT_TO=<business-contact-address>
+```
+
+Configure TLS according to your PostgreSQL provider. If your Hostinger plan does not offer PostgreSQL, use a trusted managed PostgreSQL provider. Do **not** paste secrets into GitHub or a public form. `DATABASE_SSL=true` enables Node's verified-TLS configuration, which requires a trusted database certificate. The provider may also encode SSL options in `DATABASE_URL`.
+
+**Registration is intentionally unavailable** (HTTP 503) when `DATABASE_URL` is missing, the database cannot be initialized, or outbound SMTP is not configured. This should not prevent the marketing homepage from serving, though an unreachable database can delay startup while the connection times out.
+
+**Security:** Passwords are salted with scrypt; session IDs and one-time tokens are stored as SHA-256 hashes; session cookies are HttpOnly, SameSite=Lax, and Secure when PUBLIC_ORIGIN uses HTTPS. Email verification is required before login. Mutating endpoints enforce the configured Origin; endpoints are rate-limited. All application data is restricted to the signed-in applicant or an admin. The admin role depends on a verified exact email match with `ADMIN_EMAIL`. Use strong unique database, SMTP, and admin credentials.
+
+**Before enabling public registration:**
+1. Publish an organization-specific applicant privacy notice covering controller details, purpose, processing basis, retention, subprocessors, rights and a working contact route.
+2. Confirm consent wording, applicable privacy obligations, deletion handling and data retention periods with counsel.
+3. Verify email delivery (including SPF, DKIM, DMARC), database backups, disaster recovery and logging restrictions.
+4. Test signup, verification, login, logout, reset, profile update and admin authorization with synthetic accounts.
+5. Verify that a normal applicant cannot list applicants or read another person's profile.
+6. Add a centralized rate limiter / abuse mitigation if traffic scales or multiple replicas are deployed.
+7. Retire or redirect the legacy email-only `/api/experts/apply` endpoint when legacy clients no longer need it.
+
+**Implementation scope:** A functioning registration/login and database-backed application review MVP. Not yet a complete staffing marketplace, project assignment system, resume-upload service, production evaluation console, multi-admin RBAC system, or certification of enterprise privacy compliance.
+
+**Build verification:** `npm install && npm run build`; `node --check server.mjs` and `node --check server/talent.mjs`; then `npm start` and verify `/api/health`. If Hostinger deployments fail, inspect the full build logs before changing source.
