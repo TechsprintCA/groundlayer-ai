@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
+import {mountTalentRoutes} from './server/talent.mjs';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,7 @@ app.post('/api/experts/apply',rateLimit({windowMs:15*60*1000,limit:3,standardHea
  return res.status(200).json({ok:true});
  }catch(err){console.error('Expert application mail failed:',err instanceof Error?err.message:'unknown');return res.status(502).json({error:'Application could not be delivered. Please try again later.'});}
 });
+await mountTalentRoutes(app);
 const root=path.dirname(fileURLToPath(import.meta.url));
 const dist=path.join(root,'dist');
 if(existsSync(dist)){app.use(express.static(dist,{index:false,maxAge:'1h'}));app.get(/.*/,(req,res)=>req.path.startsWith('/api/')?res.status(404).json({error:'Not found'}):res.sendFile(path.join(dist,'index.html')));}else app.get('/',(_req,res)=>res.status(503).send('Build missing. Run npm run build.'));
