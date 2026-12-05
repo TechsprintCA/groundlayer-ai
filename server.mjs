@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const app=express();
 app.disable('x-powered-by');
 app.use(helmet({contentSecurityPolicy:false}));
-app.use(express.json({limit:'16kb'}));
+app.use((req,res,next)=>express.json({limit:req.path.startsWith('/api/talent/qualification/files/')?'4mb':'16kb'})(req,res,next));
 const origin=process.env.PUBLIC_ORIGIN;
 const schema=z.object({name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(180),company:z.string().trim().min(2).max(160),service:z.enum(['AI Agent Evaluation','RAG & Chatbot QA','Coding Agent Evaluation','AI Benchmarking','Continuous AI QA','White-label QA','Enterprise Partnership','Other']),message:z.string().trim().min(15).max(3000),website:z.string().max(0).optional().default('')});
 app.get('/api/health',(_req,res)=>res.json({status:'ok'}));
