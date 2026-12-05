@@ -4,6 +4,7 @@ import pg from 'pg';
 import nodemailer from 'nodemailer';
 import rateLimit from 'express-rate-limit';
 import {z} from 'zod';
+import {mountQualificationRoutes} from './qualification.mjs';
 const scrypt=promisify(crypto.scrypt);
 const sha=t=>crypto.createHash('sha256').update(t).digest('hex');
 const token=()=>crypto.randomBytes(32).toString('hex');
@@ -154,8 +155,12 @@ export async function mountTalentRoutes(app){
  app.patch('/api/talent/admin/applications/:id',limiter(40),allowedOrigin,auth,requireAdmin,withErrors(async(req,res)=>{
   const parsed=z.object({status:z.enum(statusValues),reviewer_notes:z.string().max(2000)}).safeParse(req.body);
   if(!parsed.success||!/^[0-9]+$/.test(req.params.id))return res.status(400).json({error:'Invalid review update.'});
-  const r=await pool.query('UPDATE talent_applications SET status=$1,reviewer_notes=$2,reviewed_at=NOW(),reviewed_by=$3 WHERE user_id=$4 RETURNING user_id',[parsed.data.status,parsed.data.reviewer_notes,req.talent.id,req.params.id]);
-  if(!r.rowCount)return res.status(404).json({error:'Application not found.'});res.json({ok:true});
+  const r=await pool.query(`UPDATE talent_applications SET status=$1,reviewer_notes=$2,reviewed_at=NOW(),reviewed_by=$3
+   WHERE user_id=$4 AND ($1::text <> 'approved' OR EXISTS (
+     SELECT 1 FROM talent_assessments t WHERE t.user_id=talent_applications.user_id AND t.status='passed'
+   )) RETURNING user_id`,[parsed.data.status,parsed.data.reviewer_notes,req.talent.id,req.params.id]);
+  if(!r.rowCount)return res.status(409).json({error:'Application not found or assessment has not passed. Approval requires a passed assessment.'});res.json({ok:true});
  }));
+ await mountQualificationRoutes(app,{pool,auth,requireAdmin,allowedOrigin,limiter,withErrors});
  app.use((err,req,res,next)=>{if(req.path.startsWith('/api/talent')){console.error('Talent request error:',err instanceof Error?err.message:'unknown');return respond(res,err)}next(err)});
 }
