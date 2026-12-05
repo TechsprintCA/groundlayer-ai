@@ -157,3 +157,14 @@ This is **not** an automated LLM benchmark engine. There is no remote model exec
 ### GroundLayer differentiation
 
 The first version focuses on a small number of understandable steps: experts verify their email, privately upload a resume and optional profile picture, complete one specialist assessment, then receive a human decision; clients request one workflow evaluation without creating an account; administrators can qualify experts and manage reproducible evaluation findings. Keep the claims and job listings accurate, and make no guarantees about future paid assignments.
+
+
+## GroundLayer Lite launch scope (2026-12-05)
+
+The public site has been simplified for one or two maintainers. Navigation now prioritizes **Services**, **How it works**, **Request evaluation**, and **Join as expert**. A single short, database-backed evaluation request form replaces the duplicate general inquiry form on the landing page. The sample evaluation arena, benchmark explanation, methodology and fixed-scope pilot remain, but enterprise-scale and redundant marketing sections are no longer displayed. Older API routes remain for backward compatibility.
+
+Expert workspace shows **Overview**, **My Profile**, **Qualification**, and **Application Status**. The speculative opportunities menu has been removed. Administrators can handle three small queues: **Experts**, **Client requests**, and **QA cases**. Direct support is via `info@cristmascription.com`; no ticket system or live chat is implied.
+
+A small-team operator guide is available at `docs/GROUNDLAYER_LITE_OPERATIONS.md`. Follow its required security, privacy, database recovery, SMTP and file-handling checks before launching public recruitment. Feature flags / scheduling, billing, in-app project invitations, bulk assessments and automated model integrations are out of scope for this lean release.
+
+Deploy only after the GitHub build is green and validate the live app's SMTP, database, upload and normal-user/admin permissions. This work is a code update, not an independently verified Hostinger production release.
