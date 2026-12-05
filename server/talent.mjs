@@ -14,7 +14,7 @@ const norm=s=>s.trim().toLowerCase();
 const specs=['AI coding evaluation','LLM & agent evaluation','Mathematics & STEM','RAG & content quality','Other specialized evaluation'];
 const statusValues=['pending','under_review','approved','declined'];
 const profileSchema=z.object({name:z.string().trim().min(2).max(100),country:z.string().trim().min(2).max(80),specialty:z.enum(specs),experience:z.string().trim().min(30).max(2000),portfolio:z.union([z.literal(''),z.string().trim().url().max(300)]).default('')});
-const registration=profileSchema.extend({email:z.string().trim().email().max(180),password:z.string().min(12).max(128),consent:z.literal(true),website:z.string().max(0).optional().default('')});
+const registration=z.object({name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(180),password:z.string().min(12).max(128),consent:z.literal(true),website:z.string().max(0).optional().default('')});
 const limiter=(limit)=>rateLimit({windowMs:15*60*1000,limit,standardHeaders:'draft-7',legacyHeaders:false});
 const hashPassword=async(password)=>{const salt=crypto.randomBytes(16).toString('hex');const hash=await scrypt(password,salt,64);return salt+':'+hash.toString('hex')};
 const checkPassword=async(password,stored)=>{const [salt,hex]=stored.split(':');if(!salt||!hex||hex.length!==128)return false;const test=await scrypt(password,salt,64);return crypto.timingSafeEqual(test,Buffer.from(hex,'hex'));};
@@ -99,7 +99,7 @@ export async function mountTalentRoutes(app){
   const client=await pool.connect();
   try{
    await client.query('BEGIN');
-   const created=await client.query(`INSERT INTO talent_users(email,password_hash,name,country,specialty,experience,portfolio) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[email,passwordHash,v.name,v.country,v.specialty,v.experience,v.portfolio]);
+   const created=await client.query(`INSERT INTO talent_users(email,password_hash,name,country,specialty,experience,portfolio) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[email,passwordHash,v.name,'','Other specialized evaluation','','']);
    await client.query('INSERT INTO talent_applications(user_id) VALUES ($1)',[created.rows[0].id]);
    await client.query("INSERT INTO talent_tokens(token_hash,user_id,purpose,expires_at) VALUES ($1,$2,'verify',NOW()+INTERVAL '24 hours')",[sha(code),created.rows[0].id]);
    await sendEmail(email,'Verify your GroundLayer expert account','Verify your email using this link (expires in 24 hours):\n'+process.env.PUBLIC_ORIGIN+'/account/verify?token='+code+'\n\nIf you did not apply, ignore this message.');
