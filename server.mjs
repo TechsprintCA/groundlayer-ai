@@ -9,6 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const app=express();
 app.disable('x-powered-by');
+// Hostinger terminates HTTPS at one reverse-proxy hop; trust only the nearest hop.
+app.set('trust proxy', 1);
 app.use(helmet({contentSecurityPolicy:false}));
 app.use((req,res,next)=>express.json({limit:req.path.startsWith('/api/talent/qualification/files/')?'4mb':'16kb'})(req,res,next));
 const origin=process.env.PUBLIC_ORIGIN;
