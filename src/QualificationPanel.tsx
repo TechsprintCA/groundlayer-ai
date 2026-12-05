@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import './qualification.css';
 import type {ChangeEvent} from 'react';
 import {ArrowRight,CheckCircle2,ClipboardCheck,FileText,ImagePlus,ShieldCheck,UploadCloud,AlertCircle} from 'lucide-react';
 type Meta={assessment:{status:string;specialty:string;submitted_at:string}|null;files:{kind:string;filename:string;updated_at:string}[];prompt:{title:string;scenario:string;task:string}};
