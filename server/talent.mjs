@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer';
 import rateLimit from 'express-rate-limit';
 import {z} from 'zod';
 import {mountQualificationRoutes} from './qualification.mjs';
+import {mountClientIntake} from './client-intake.mjs';
 const scrypt=promisify(crypto.scrypt);
 const sha=t=>crypto.createHash('sha256').update(t).digest('hex');
 const token=()=>crypto.randomBytes(32).toString('hex');
@@ -162,5 +163,6 @@ export async function mountTalentRoutes(app){
   if(!r.rowCount)return res.status(409).json({error:'Application not found or assessment has not passed. Approval requires a passed assessment.'});res.json({ok:true});
  }));
  await mountQualificationRoutes(app,{pool,auth,requireAdmin,allowedOrigin,limiter,withErrors});
+ await mountClientIntake(app,{pool,auth,requireAdmin,allowedOrigin,withErrors});
  app.use((err,req,res,next)=>{if(req.path.startsWith('/api/talent')){console.error('Talent request error:',err instanceof Error?err.message:'unknown');return respond(res,err)}next(err)});
 }
