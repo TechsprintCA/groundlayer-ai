@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import type {FormEvent} from 'react';
-import {ArrowLeft,ArrowRight,CheckCircle2,LogOut,LockKeyhole,ShieldCheck} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,LockKeyhole,ShieldCheck} from 'lucide-react';
 import './portal.css';
 import {ExpertWorkspace,AdminWorkspace} from './ExpertWorkspace';
 type Profile={name:string;country:string;specialty:string;experience:string;portfolio:string};
