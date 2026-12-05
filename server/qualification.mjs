@@ -69,6 +69,10 @@ export async function mountQualificationRoutes(app,{pool,auth,requireAdmin,allow
  }));
  app.post('/api/talent/qualification/submit',limiter(3),allowedOrigin,auth,withErrors(async(req,res)=>{
   const parsed=assessmentSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Write a substantive evaluation of at least 250 characters.'});
+  if(req.talent.country.trim().length<2||req.talent.experience.trim().length<30)
+   return res.status(409).json({error:'Complete your country, specialty and professional experience in My Profile before assessment.'});
+  const resume=await pool.query("SELECT 1 FROM talent_private_files WHERE user_id=$1 AND kind='resume'",[req.talent.id]);
+  if(!resume.rowCount)return res.status(409).json({error:'Upload your PDF resume before submitting the assessment.'});
   const existing=await pool.query('SELECT status FROM talent_assessments WHERE user_id=$1',[req.talent.id]);if(existing.rowCount)return res.status(409).json({error:'An assessment has already been submitted. Contact support if you need another attempt.'});
   await pool.query('INSERT INTO talent_assessments(user_id,specialty,answer) VALUES ($1,$2,$3)',[req.talent.id,req.talent.specialty,parsed.data.answer]);
   res.status(201).json({ok:true,message:'Assessment submitted for human review. Approval is not automatic.'});
