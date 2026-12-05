@@ -128,6 +128,10 @@ export async function mountTalentRoutes(app){
  app.patch('/api/talent/me',limiter(15),allowedOrigin,auth,withErrors(async(req,res)=>{
   const parsed=profileSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Please correct your profile fields.'});
   const v=parsed.data;
+  if(v.specialty!==req.talent.specialty){
+   const attempt=await pool.query('SELECT status FROM talent_assessments WHERE user_id=$1',[req.talent.id]);
+   if(attempt.rowCount)return res.status(409).json({error:'Your specialization is locked after assessment submission. Contact GroundLayer for a new assessment.'});
+  }
   await pool.query('UPDATE talent_users SET name=$1,country=$2,specialty=$3,experience=$4,portfolio=$5,updated_at=NOW() WHERE id=$6',[v.name,v.country,v.specialty,v.experience,v.portfolio,req.talent.id]);res.json({ok:true});
  }));
  app.post('/api/talent/reset-request',limiter(3),allowedOrigin,withErrors(async(req,res)=>{
@@ -159,8 +163,10 @@ export async function mountTalentRoutes(app){
   const r=await pool.query(`UPDATE talent_applications SET status=$1,reviewer_notes=$2,reviewed_at=NOW(),reviewed_by=$3
    WHERE user_id=$4 AND ($1::text <> 'approved' OR EXISTS (
      SELECT 1 FROM talent_assessments t WHERE t.user_id=talent_applications.user_id AND t.status='passed'
+   ) AND ($1::text <> 'approved' OR EXISTS (
+     SELECT 1 FROM talent_private_files f WHERE f.user_id=talent_applications.user_id AND f.kind='resume'
    )) RETURNING user_id`,[parsed.data.status,parsed.data.reviewer_notes,req.talent.id,req.params.id]);
-  if(!r.rowCount)return res.status(409).json({error:'Application not found or assessment has not passed. Approval requires a passed assessment.'});res.json({ok:true});
+  if(!r.rowCount)return res.status(409).json({error:'Approval requires a passed assessment and uploaded resume.'});res.json({ok:true});
  }));
  await mountQualificationRoutes(app,{pool,auth,requireAdmin,allowedOrigin,limiter,withErrors});
  await mountClientIntake(app,{pool,auth,requireAdmin,allowedOrigin,withErrors});
