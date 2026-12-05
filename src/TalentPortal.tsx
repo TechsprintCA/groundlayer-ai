@@ -30,7 +30,7 @@ export function TalentPortal(){
  const run=async(fn:()=>Promise<unknown>,done:(v:any)=>void)=>{setBusy(true);setError('');setStatus('');try{done(await fn())}catch(e){setError(e instanceof Error?e.message:'Unable to complete request.')}finally{setBusy(false)}};
  const login=(e:FormEvent)=>{e.preventDefault();void run(()=>request('login','POST',{email,password}),()=>{setPassword('');navigate('dashboard')})};
  const register=(e:FormEvent)=>{e.preventDefault();void run(()=>request('register','POST',{...profile,email,password,consent,website:''}),d=>{setPassword('');setStatus(d.message||'Check your email for a verification link.');})};
- const save=(e:FormEvent)=>{e.preventDefault();void run(()=>request('me','PATCH',profile),()=>setStatus('Your profile has been saved.'))};
+ const save=(e:FormEvent)=>{e.preventDefault();void run(async()=>{await request('me','PATCH',profile);return request('me')},d=>{setMe(d.user);setStatus('Your profile has been saved.')})};
  const forgot=(e:FormEvent)=>{e.preventDefault();void run(()=>request('reset-request','POST',{email}),d=>setStatus(d.message||'If an account exists, you will receive a reset link.'))};
  const reset=(e:FormEvent)=>{e.preventDefault();const t=new URLSearchParams(location.search).get('token');void run(()=>request('reset','POST',{token:t,password}),()=>{setPassword('');setStatus('Password updated. You can now sign in.')})};
  const logout=()=>{void run(()=>request('logout','POST',{}),()=>{setMe(null);navigate('login')})};
