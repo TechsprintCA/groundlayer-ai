@@ -4,6 +4,7 @@ import {ArrowRight,BriefcaseBusiness,Check,CheckCircle2,ChevronRight,ClipboardLi
 import './workspace.css';
 import {QualificationPanel,QualificationReview} from './QualificationPanel';
 import {ClientRequestQueue} from './ClientRequestQueue';
+import {EvaluationConsole} from './EvaluationConsole';
 export type ExpertProfile={name:string;country:string;specialty:string;experience:string;portfolio:string};
 export type ExpertUser=ExpertProfile&{id:string;email:string;role:'admin'|'applicant';status:string};
 export type ExpertApplicant=ExpertUser&{created_at:string;reviewed_at:string|null;reviewer_notes:string};
@@ -59,15 +60,15 @@ export function ExpertWorkspace({user,profile,onChange,onSave,busy,onAdmin,onLog
 }
 export function AdminWorkspace({applications,onReview,onBack,onLogout,busy}:{applications:ExpertApplicant[];onReview:(id:string,status:string,notes:string)=>Promise<void>;onBack:()=>void;onLogout:()=>void;busy:boolean}){
  const [search,setSearch]=useState('');const [filter,setFilter]=useState('all');const [selected,setSelected]=useState<ExpertApplicant|null>(null);
- const [queue,setQueue]=useState<'experts'|'clients'>('experts');
+ const [queue,setQueue]=useState<'experts'|'clients'|'evaluations'>('experts');
  const [draftStatus,setDraftStatus]=useState('pending');const [draftNotes,setDraftNotes]=useState('');
  const count=(name:string)=>applications.filter(a=>a.status===name).length;
  const results=useMemo(()=>applications.filter(a=>(filter==='all'||a.status===filter)&&[a.name,a.email,a.specialty,a.country].some(v=>v.toLowerCase().includes(search.toLowerCase()))),[applications,filter,search]);
  const select=(a:ExpertApplicant)=>{setSelected(a);setDraftStatus(a.status);setDraftNotes(a.reviewer_notes||'')};
  const save=async()=>{if(!selected)return;await onReview(selected.id,draftStatus,draftNotes);setSelected(null)};
  return <div className="glw-admin"><div className="glw-admin-top"><div><span className="glw-eyebrow">GROUNDLAYER / OPERATIONS</span><h1>Expert applications</h1><p>Review candidates and record decisions. Internal reviewer notes stay private.</p></div><div className="glw-admin-actions"><button className="glw-outline" onClick={onBack}><ArrowRight size={16}/> Expert view</button><button className="glw-outline" onClick={onLogout}><LogOut size={16}/> Sign out</button></div></div>
- <div className="glq-admin-switch"><button className={queue==='experts'?'active':''} onClick={()=>setQueue('experts')}>Expert applications</button><button className={queue==='clients'?'active':''} onClick={()=>setQueue('clients')}>Client evaluation requests</button></div>
- {queue==='clients'?<ClientRequestQueue/>:<>
+ <div className="glq-admin-switch"><button className={queue==='experts'?'active':''} onClick={()=>setQueue('experts')}>Expert applications</button><button className={queue==='clients'?'active':''} onClick={()=>setQueue('clients')}>Client evaluation requests</button><button className={queue==='evaluations'?'active':''} onClick={()=>setQueue('evaluations')}>Evaluation workspace</button></div>
+ {queue==='clients'?<ClientRequestQueue/>:queue==='evaluations'?<EvaluationConsole/>:<>
  <div className="glw-metrics glw-admin-metrics"><div><span><Users size={17}/> All applicants</span><strong>{applications.length}</strong><small>Most recent 200</small></div><div><span><Clock3 size={17}/> Awaiting review</span><strong>{count('pending')}</strong><small>New applications</small></div><div><span><CheckCircle2 size={17}/> Approved</span><strong>{count('approved')}</strong><small>Qualified for consideration</small></div></div>
  <div className="glw-panel"><div className="glw-list-head"><div><h2>Application directory</h2><p>Search and filter the saved application records.</p></div><span><Filter size={16}/> {results.length} results</span></div><div className="glw-controls"><div className="glw-search"><Search size={17}/><input aria-label="Search candidates" placeholder="Search name, email or specialization" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filter application status" value={filter} onChange={e=>setFilter(e.target.value)}>{[['all','All statuses'],['pending','Pending review'],['under_review','Under review'],['approved','Approved'],['declined','Not selected']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
  <div className="glw-table-wrap"><table className="glw-table"><thead><tr><th>Expert</th><th>Specialization</th><th>Status</th><th>Received</th><th></th></tr></thead><tbody>{results.map(a=><tr key={a.id}><td><strong>{a.name}</strong><small>{a.email}</small></td><td>{a.specialty}<small>{a.country}</small></td><td><span className="glw-table-status">{statusLabel(a.status)}</span></td><td>{new Date(a.created_at).toLocaleDateString()}</td><td><button onClick={()=>select(a)} className="glw-review-btn">Review <ArrowRight size={14}/></button></td></tr>)}</tbody></table>{results.length===0&&<div className="glw-empty-row">No applications match this search.</div>}</div></div>
