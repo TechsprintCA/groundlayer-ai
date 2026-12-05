@@ -121,3 +121,22 @@ The applicant workspace now includes:
 The redesign is inspired by straightforward job-tracker and candidate-onboarding conventions, not a clone of any third-party product. It does not implement a job board, matching algorithm, interviews, assessment engine, payments, messaging, or offers. Those require real client jobs, additional backend functionality, and appropriate access controls.
 
 **Activation check:** The frontend still requires functioning Supabase PostgreSQL, valid SMTP credentials and a deployed Hostinger build. Check runtime logs for SMTP authentication failures and reverse proxy / rate-limit warnings before inviting public registrations. A successful GitHub build is not equivalent to live deployment.
+
+
+## Phase 3 MVP — fast expert qualification and client evaluation intake
+
+This version adds:
+- Private expert resume (PDF, up to 2 MB) and profile image (JPG/PNG, up to 1 MB) uploads. These files are authenticated, stored in PostgreSQL `BYTEA` columns, and not publicly listed. Use dedicated private object storage, scanning and stronger operational controls before scaling.
+- A specialty-specific written evaluation scenario submitted to the server. **Not an automated credential or job qualification**; a GroundLayer admin must review and mark `passed` or `failed`. One first attempt is currently allowed; reassessment requires an admin-supported process that has not been built yet.
+- A server-side approval restriction: admins may only approve an applicant if their first assessment is marked `passed` **and** a PDF resume exists.
+- Specialty is locked after assessment submission so the approved field cannot change without requalification.
+- A new lightweight client evaluation request form (name, email, company, workflow type, objective), stored in `client_evaluation_requests` and viewable as a secured admin pipeline.
+- An administrator switch between expert applications and client evaluation inquiries.
+
+**Routes:** `/account/dashboard` → Qualification and `/#evaluation-request` → quick client intake; `/admin` → both queues.
+
+**Tables created automatically:** `talent_private_files`, `talent_assessments`, `client_evaluation_requests` (requires CREATE permission). Uploaded PDFs may contain malicious content; do not open unsolicited files outside a protected environment. Review data retention, file deletion policy, backups, DPA, and access policies before accepting real personal information. Applicants currently do not have self-service deletion or automatic file scanning. No uploads are exposed through the Supabase Data API when it is disabled.
+
+**Not yet implemented:** real project task execution and benchmarking, automatic model evaluations, payments, employer accounts, real job listing/matching, video assessments, machine-graded exams, applicant appeal/reassessment, fraud detection, identity verification, and SLA enforcement. The AI evaluation arena remains a synthetic demo; client requests are for human scoping. The written assessment is a lightweight screening signal, not professional certification.
+
+**Launch checks:** confirm secure Hostinger proxy (the app currently trusts one reverse-proxy hop), verified-TLS PostgreSQL connection, functioning outbound email for account verification, a tested admin login, privacy notice, and manual end-to-end testing using synthetic accounts before public recruitment. `npm run build` passing does not establish live database or email operation.
