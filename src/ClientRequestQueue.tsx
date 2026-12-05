@@ -1,0 +1,12 @@
+import {useEffect,useState} from 'react';
+import {ArrowRight,ClipboardList,RefreshCw} from 'lucide-react';
+type Req={id:string;name:string;email:string;company:string;workflow:string;goal:string;status:string;created_at:string};
+export function ClientRequestQueue(){
+ const [rows,setRows]=useState<Req[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false);
+ const fetchAll=async()=>{setLoading(true);try{const r=await fetch('/api/evaluation-requests/admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to load client requests');setRows(d.requests);setError('')}catch(e){setError(e instanceof Error?e.message:'Could not load requests')}finally{setLoading(false)}};
+ useEffect(()=>{void fetchAll()},[]);
+ const update=async(id:string,status:string)=>{try{const r=await fetch('/api/evaluation-requests/admin/'+id,{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Unable to save status');await fetchAll()}catch(e){setError(e instanceof Error?e.message:'Unable to update request')}};
+ return <div className="glw-panel"><div className="glw-panel-title"><div><span>CLIENT EVALUATION PIPELINE</span><h2>Evaluation requests</h2></div><button className="glw-outline" onClick={()=>void fetchAll()} disabled={loading}><RefreshCw size={16}/> Refresh</button></div><p>Real customer requests submitted through the public site. Review scope before discussing access, timelines or pricing.</p>{error&&<div className="glq-error" role="alert">{error}</div>}{rows.length===0&&!loading&&<div className="glw-empty-row">No client requests have been received yet.</div>}
+ {rows.map(r=><article className="glq-client-request" key={r.id}><div><span className="glw-eyebrow">GL-{r.id} · {new Date(r.created_at).toLocaleDateString()}</span><h3>{r.company} — {r.workflow}</h3><p><b>{r.name}</b> · <a href={'mailto:'+r.email}>{r.email}</a></p><p>{r.goal}</p></div><label>Status<select value={r.status} onChange={e=>void update(r.id,e.target.value)}>{['new','contacted','scoping','closed'].map(x=><option key={x} value={x}>{x}</option>)}</select></label></article>)}
+ <p className="glq-foot"><ClipboardList size={16}/> Requests are inquiries, not paid assignments. Do not run tests before client authorization. <ArrowRight size={14}/></p></div>;
+}
