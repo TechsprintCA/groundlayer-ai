@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import type {FormEvent} from 'react';
 import {ArrowRight,BriefcaseBusiness,Check,CheckCircle2,ChevronRight,ClipboardList,FileUser,LayoutDashboard,Search,ShieldCheck,Sparkles,UserRound,Users,Clock3,ExternalLink,Filter,LogOut} from 'lucide-react';
 import './workspace.css';
@@ -14,6 +14,16 @@ const specialties=['AI coding evaluation','LLM & agent evaluation','Mathematics 
 function NavItem({active,icon:Icon,label,onClick}:{active:boolean;icon:typeof LayoutDashboard;label:string;onClick:()=>void}){return <button type="button" className={'glw-nav-item '+(active?'active':'')} onClick={onClick}><Icon size={18}/>{label}{active&&<ChevronRight size={15}/>}</button>}
 export function ExpertWorkspace({user,profile,onChange,onSave,busy,onAdmin,onLogout}:{user:ExpertUser;profile:ExpertProfile;onChange:(p:ExpertProfile)=>void;onSave:(e:FormEvent)=>void;busy:boolean;onAdmin:()=>void;onLogout:()=>void}){
  const [tab,setTab]=useState<Tab>('overview');
+ const [avatarAvailable,setAvatarAvailable]=useState(false);
+ const [avatarRevision,setAvatarRevision]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  const refresh=()=>fetch('/api/talent/qualification/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setAvatarAvailable((d.files||[]).some((f:{kind:string})=>f.kind==='avatar'))}).catch(()=>{});
+  const changed=()=>{setAvatarRevision(v=>v+1);void refresh()};
+  void refresh();window.addEventListener('groundlayer-avatar-updated',changed);
+  return()=>{active=false;window.removeEventListener('groundlayer-avatar-updated',changed)};
+ },[]);
+
  const completed=[Boolean(user.name.trim()),Boolean(user.country.trim()),Boolean(user.specialty.trim()),user.experience.trim().length>=30,Boolean(user.portfolio.trim())];
  const pct=Math.round(completed.filter(Boolean).length/completed.length*100);
  const select=(next:Tab)=>{setTab(next);window.scrollTo({top:0,behavior:'smooth'})};
@@ -30,7 +40,7 @@ export function ExpertWorkspace({user,profile,onChange,onSave,busy,onAdmin,onLog
   <NavItem icon={ShieldCheck} label="Qualification" active={tab==='qualification'} onClick={()=>select('qualification')}/>
   <NavItem icon={ClipboardList} label="Application status" active={tab==='applications'} onClick={()=>select('applications')}/>
   <NavItem icon={BriefcaseBusiness} label="Opportunities" active={tab==='opportunities'} onClick={()=>select('opportunities')}/>
-  <div className="glw-sidebar-foot"><div className="glw-avatar">{user.name.slice(0,1).toUpperCase()}</div><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
+  <div className="glw-sidebar-foot"><div className="glw-avatar">{avatarAvailable?<img src={"/api/talent/qualification/files/avatar?v="+avatarRevision} alt="Profile avatar" onError={()=>setAvatarAvailable(false)}/>:user.name.slice(0,1).toUpperCase()}</div><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
   {user.role==='admin'&&<button className="glw-side-action" onClick={onAdmin}><Users size={17}/> Admin reviews</button>}
   <button className="glw-side-action" onClick={onLogout}><LogOut size={17}/> Sign out</button>
  </aside><section className="glw-content">
@@ -39,7 +49,7 @@ export function ExpertWorkspace({user,profile,onChange,onSave,busy,onAdmin,onLog
  <div className="glw-metrics"><div><span><FileUser size={17}/> Profile</span><strong>{pct}%</strong><small>Information completed</small></div><div><span><ClipboardList size={17}/> Application</span><strong className="glw-text-status">{statusLabel(user.status)}</strong><small>Current review stage</small></div><div><span><BriefcaseBusiness size={17}/> Active opportunities</span><strong>0</strong><small>No published projects yet</small></div></div>
  <div className="glw-two"><article className="glw-panel"><div className="glw-panel-title"><div><span>GET STARTED</span><h2>Your next steps</h2></div><span className="glw-step-count">{completed.filter(Boolean).length}/5</span></div><div className="glw-progress"><div style={{width:pct+'%'}}/></div>
  {['Add your name','Confirm your country','Select your specialization','Describe relevant experience','Add LinkedIn or portfolio'].map((item,i)=><div className="glw-check-item" key={item}><span className={completed[i]?'done':''}>{completed[i]?<Check size={14}/>:String(i+1)}</span><span>{item}</span>{completed[i]&&<small>Done</small>}</div>)}<button className="glw-text-button" onClick={()=>select('profile')}>Edit your profile <ArrowRight size={15}/></button></article>
- <article className="glw-panel"><div className="glw-panel-title"><div><span>APPLICATION TRACKER</span><h2>Where you stand</h2></div><ClipboardList size={20}/></div><div className="glw-status-bubble">{statusLabel(user.status)}</div><p>{statusDescription(user.status)}</p><div className="glw-timeline"><div className="complete"><CheckCircle2 size={19}/><span>Application submitted</span></div><div className={user.status!=='pending'?'complete':''}><Clock3 size={19}/><span>Expert qualification review</span></div><div className={user.status==='approved'?'complete':''}><ShieldCheck size={19}/><span>Approved for future consideration</span></div></div><button className="glw-text-button" onClick={()=>select('applications')}>View application details <ArrowRight size={15}/></button></article></div>
+ <article className="glw-panel"><div className="glw-panel-title"><div><span>APPLICATION TRACKER</span><h2>Where you stand</h2></div><ClipboardList size={20}/></div><div className="glw-status-bubble">{statusLabel(user.status)}</div><p>{statusDescription(user.status)}</p><div className="glw-timeline"><div className="complete"><CheckCircle2 size={19}/><span>Application submitted</span></div><div className={user.status!=='pending'?'complete':''}><Clock3 size={19}/><span>Expert qualification review</span></div><div className={user.status==='approved'?'complete':''}><ShieldCheck size={19}/><span>Approved for future consideration</span></div></div><button className="glw-text-button" onClick={()=>select('qualification')}>Upload documents & take assessment <ArrowRight size={15}/></button><button className="glw-text-button" onClick={()=>select('applications')}>View application details <ArrowRight size={15}/></button></article></div>
  </>}
  {tab==='profile'&&<><div className="glw-topline"><span>MY PROFILE</span></div><div className="glw-page-title"><h1>Your professional profile</h1><p>Keep your expertise current so our team can assess suitable evaluation opportunities.</p></div><div className="glw-panel glw-form-panel">{profileFields}</div></>}
  {tab==='qualification'&&<><div className="glw-topline"><span>QUALIFICATION</span></div><QualificationPanel/></>}
