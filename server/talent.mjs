@@ -161,10 +161,9 @@ export async function mountTalentRoutes(app){
   const parsed=z.object({status:z.enum(statusValues),reviewer_notes:z.string().max(2000)}).safeParse(req.body);
   if(!parsed.success||!/^[0-9]+$/.test(req.params.id))return res.status(400).json({error:'Invalid review update.'});
   const r=await pool.query(`UPDATE talent_applications SET status=$1,reviewer_notes=$2,reviewed_at=NOW(),reviewed_by=$3
-   WHERE user_id=$4 AND ($1::text <> 'approved' OR EXISTS (
-     SELECT 1 FROM talent_assessments t WHERE t.user_id=talent_applications.user_id AND t.status='passed'
-   ) AND ($1::text <> 'approved' OR EXISTS (
-     SELECT 1 FROM talent_private_files f WHERE f.user_id=talent_applications.user_id AND f.kind='resume'
+   WHERE user_id=$4 AND ($1::text <> 'approved' OR (
+     EXISTS (SELECT 1 FROM talent_assessments t WHERE t.user_id=talent_applications.user_id AND t.status='passed')
+     AND EXISTS (SELECT 1 FROM talent_private_files f WHERE f.user_id=talent_applications.user_id AND f.kind='resume')
    )) RETURNING user_id`,[parsed.data.status,parsed.data.reviewer_notes,req.talent.id,req.params.id]);
   if(!r.rowCount)return res.status(409).json({error:'Approval requires a passed assessment and uploaded resume.'});res.json({ok:true});
  }));
