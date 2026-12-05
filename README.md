@@ -106,3 +106,18 @@ If runtime logs report `self signed certificate in certificate chain`, keep `DAT
 Paste the clipboard value into Hostinger's `DATABASE_CA_CERT_BASE64` environment variable. The app decodes it as a PEM CA certificate and keeps `rejectUnauthorized: true`. Do **not** put database passwords or certificates into Git. PEM public CA certificates are not passwords, but environment variables avoid adding provider-specific configuration to source.
 
 Supabase session-pooler URI SSL query parameters (`sslmode`, `sslrootcert`, `sslcert`, `sslkey`) are stripped by the app because node-postgres otherwise overrides the explicit verified TLS configuration. Keep `DATABASE_SSL=true` and the full session-pooler URI with percent-encoded password under `DATABASE_URL`. If a different TLS failure occurs, inspect runtime logs and verify the downloaded CA belongs to the connected pooler. Never disable certificate checks to resolve this error.
+
+
+## Expert workspace redesign — December 2026
+
+The applicant workspace now includes:
+- A simple sidebar with **Overview, My Profile, Application Status, Opportunities**.
+- A profile completion checklist and percentage based on the five existing fields.
+- A real application status backed by the database, with no invented interview stages or offers.
+- An honest empty state for opportunities: no actual jobs are published by this version.
+- A profile editor that saves to the existing authenticated `PATCH /api/talent/me` API.
+- An admin operations view with searchable/filterable application records, real status counts, and a review dialog backed by existing authenticated `PATCH /api/talent/admin/applications/:id`.
+
+The redesign is inspired by straightforward job-tracker and candidate-onboarding conventions, not a clone of any third-party product. It does not implement a job board, matching algorithm, interviews, assessment engine, payments, messaging, or offers. Those require real client jobs, additional backend functionality, and appropriate access controls.
+
+**Activation check:** The frontend still requires functioning Supabase PostgreSQL, valid SMTP credentials and a deployed Hostinger build. Check runtime logs for SMTP authentication failures and reverse proxy / rate-limit warnings before inviting public registrations. A successful GitHub build is not equivalent to live deployment.
