@@ -140,3 +140,20 @@ This version adds:
 **Not yet implemented:** real project task execution and benchmarking, automatic model evaluations, payments, employer accounts, real job listing/matching, video assessments, machine-graded exams, applicant appeal/reassessment, fraud detection, identity verification, and SLA enforcement. The AI evaluation arena remains a synthetic demo; client requests are for human scoping. The written assessment is a lightweight screening signal, not professional certification.
 
 **Launch checks:** confirm secure Hostinger proxy (the app currently trusts one reverse-proxy hop), verified-TLS PostgreSQL connection, functioning outbound email for account verification, a tested admin login, privacy notice, and manual end-to-end testing using synthetic accounts before public recruitment. `npm run build` passing does not establish live database or email operation.
+
+
+### Human evaluation console MVP
+
+The administrator dashboard now has an **Evaluation workspace** tab:
+1. Create a project, optionally linked to a real client evaluation inquiry.
+2. Add a case with evaluation dimension, title, expected behavior, observed behavior, severity, documented reviewer evidence and verdict.
+3. Review recorded pass/fail rates and unresolved cases.
+4. Export a JSON summary labeled as *human-recorded test results*.
+
+Backed by `evaluation_projects` and `evaluation_cases` tables, created at startup with the rest of the application. All project and case management endpoints are protected by verified admin session, request-origin checking for mutations, input validation and rate limits.
+
+This is **not** an automated LLM benchmark engine. There is no remote model execution, dataset upload, code sandbox, rubric automation, client portal, payment collection or externally verified score. Test outcomes are submitted by authorized human reviewers, and customers should not grant production credentials until an explicit authorization and data protection agreement exists.
+
+### GroundLayer differentiation
+
+The first version focuses on a small number of understandable steps: experts verify their email, privately upload a resume and optional profile picture, complete one specialist assessment, then receive a human decision; clients request one workflow evaluation without creating an account; administrators can qualify experts and manage reproducible evaluation findings. Keep the claims and job listings accurate, and make no guarantees about future paid assignments.
