@@ -5,6 +5,7 @@ import './style.css';
 import {Benchmarking, ExpertNetwork} from './Expansion';
 import {TalentPortal} from './TalentPortal';
 import {ClientIntake} from './ClientIntake';
+import {ClientProjectView} from './TaskWorkspace';
 
 type Case={id:string;tag:string;name:string;expected:string;observed:string;review:string;status:'pass'|'fail';risk:string};
 const cases:Case[]=[
@@ -42,4 +43,5 @@ function App(){
  </main><footer><div className="container"><div className="footer-top"><div><Logo/><p>Independent evaluation for AI systems that need to work in the real world.</p></div><div><b>EXPLORE</b><a href="#services">Services</a><a href="#arena">Evaluation arena</a><a href="#methodology">Methodology</a><a href="#benchmarking">Benchmarking</a></div><div><b>WORK WITH US</b><a href="#pilot">$750 paid pilot</a><a href="#methodology">Our approach</a><a href="#evaluation-request">Request an evaluation</a><a href="mailto:info@cristmascription.com">Email support</a><a href="#experts">Expert network</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} GroundLayer. All rights reserved.</span><span>INDEPENDENT EVALUATION. VERIFIED BY HUMANS.</span><a href="#top">Back to top ↑</a></div></div></footer></div>
 }
 const isAccountRoute = window.location.pathname.startsWith('/account/') || window.location.pathname === '/admin';
-createRoot(document.getElementById('root')!).render(<React.StrictMode>{isAccountRoute?<TalentPortal/>:<App/>}</React.StrictMode>);
+const isClientProject = window.location.pathname === '/client/project';
+createRoot(document.getElementById('root')!).render(<React.StrictMode>{isClientProject?<ClientProjectView/>:isAccountRoute?<TalentPortal/>:<App/>}</React.StrictMode>);
