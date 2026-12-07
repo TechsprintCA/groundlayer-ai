@@ -12,6 +12,8 @@ app.disable('x-powered-by');
 // Hostinger terminates HTTPS at one reverse-proxy hop; trust only the nearest hop.
 app.set('trust proxy', 1);
 app.use(helmet({contentSecurityPolicy:false}));
+// Protect short-lived bearer links used by the read-only client progress page.
+app.use((req,res,next)=>{if(req.path==='/client/project'){res.set('Referrer-Policy','no-referrer');res.set('Cache-Control','private, no-store');res.set('X-Robots-Tag','noindex, nofollow');}next()});
 app.use((req,res,next)=>express.json({limit:req.path.startsWith('/api/talent/qualification/files/')?'4mb':'16kb'})(req,res,next));
 const origin=process.env.PUBLIC_ORIGIN;
 const schema=z.object({name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(180),company:z.string().trim().min(2).max(160),service:z.enum(['AI Agent Evaluation','RAG & Chatbot QA','Coding Agent Evaluation','AI Benchmarking','Continuous AI QA','White-label QA','Enterprise Partnership','Other']),message:z.string().trim().min(15).max(3000),website:z.string().max(0).optional().default('')});
