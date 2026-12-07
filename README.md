@@ -168,3 +168,18 @@ Expert workspace shows **Overview**, **My Profile**, **Qualification**, and **Ap
 A small-team operator guide is available at `docs/GROUNDLAYER_LITE_OPERATIONS.md`. Follow its required security, privacy, database recovery, SMTP and file-handling checks before launching public recruitment. Feature flags / scheduling, billing, in-app project invitations, bulk assessments and automated model integrations are out of scope for this lean release.
 
 Deploy only after the GitHub build is green and validate the live app's SMTP, database, upload and normal-user/admin permissions. This work is a code update, not an independently verified Hostinger production release.
+
+
+## GroundLayer Lite — managed AI training and evaluation tasks
+
+A small, server-enforced task manager is now connected to GroundLayer's approved expert accounts, admin review workflow and existing evaluation projects.
+
+**Admin** (`/admin` → **Assignments**): choose a previously created evaluation project, draft tasks with instructions and acceptance criteria, assign only to verified/approved experts, review submitted evidence, approve work or request revisions. For each project the admin can generate a private 7-day client progress link (one active link per project, replacing the link revokes the previous one).
+
+**Expert** (`/account/dashboard` → **My tasks**): see only personally assigned tasks, complete the requested review, submit written evidence, and respond to QA feedback. There is no open marketplace, task self-claiming, automatic hiring or promised paid work.
+
+**Client** (`/client/project?token=...`): read-only progress, showing only the project name/objective and task titles/progress counts. **It does not expose expert identities, unapproved submissions or private reviewer notes.** Admins must deliver approved findings and invoices directly by email. Private access links are bearer secrets and must be sent only to the authorized client; they expire in seven days and can be revoked by generating a new link. Do not distribute them over public channels or paste into issue trackers.
+
+**Tables:** `gl_project_tasks`, `gl_client_access`. These are created at server startup by the existing PostgreSQL initialization process. Task changes use authenticated HTTP-only cookie sessions, ownership checks, server-side approval restrictions, origin checks and rate limits.
+
+**Still out of scope:** client signup/login, timesheets, payout automation, public job applications, Slack-like chat, model execution, arbitrary file attachments to tasks, real-time collaboration, and bulk task ingestion. Validate the server and UI on Hostinger before onboarding real client projects. Add customer authentication and stronger access auditing before handling confidential or regulated client data.
